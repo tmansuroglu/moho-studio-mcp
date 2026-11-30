@@ -1,0 +1,46 @@
+name: Security Audit (JS + Python + Lua)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  semgrep:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Semgrep
+        run: python -m pip install --no-cache-dir semgrep
+
+      - name: Scan JS, Python, Secrets & Custom Lua Rules
+        run: |
+          semgrep scan --error \
+            --config p/javascript \
+            --config p/python \
+            --config p/secrets \
+            --config ./.github/semgrep-rules/lua-security.yml
+
+  lua-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Lua 5.4 & Luacheck
+        run: sudo apt-get update && sudo apt-get install -y lua5.4 luarocks && sudo luarocks install luacheck
+
+      - name: Lint Lua Plugin (syntax, globals, unused code)
+        run: luacheck moho-plugin --std lua54 --globals MOHO LM ScriptName MohoStudioMCP_Server MohoStudioMCP_Poller

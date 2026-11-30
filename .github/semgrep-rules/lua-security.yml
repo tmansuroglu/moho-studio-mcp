@@ -1,0 +1,36 @@
+rules:
+  - id: lua-block-shell-and-exec
+    languages: [lua]
+    severity: ERROR
+    message: "Blocked OS shell / process execution in Lua. Strip or justify before merging."
+    pattern-either:
+      - pattern: os.execute(...)
+      - pattern: io.popen(...)
+
+  - id: lua-block-dynamic-code-and-dlls
+    languages: [lua]
+    severity: ERROR
+    message: "Blocked dynamic code execution or native library loading in Lua."
+    pattern-either:
+      - pattern: load(...)
+      - pattern: loadstring(...)
+      - pattern: loadfile(...)
+      - pattern: dofile(...)
+      - pattern: package.loadlib(...)
+
+  - id: lua-block-obfuscation-and-debug
+    languages: [lua]
+    severity: WARNING
+    message: "Suspicious Lua reflection/obfuscation (_G indexing, string.char, bytecode dump, or debug lib)."
+    pattern-either:
+      - pattern: _G[$X]
+      - pattern: rawget(_G, ...)
+      - pattern: string.char(...)
+      - pattern: string.dump(...)
+      - pattern: debug.$FUNC(...)
+
+  - id: lua-block-network-urls
+    languages: [lua]
+    severity: ERROR
+    message: "Unexpected URL or network socket reference in Moho Lua plugin."
+    pattern-regex: "(https?://|socket\\.http|require\\s*\\(?\\s*[\"']socket)"
